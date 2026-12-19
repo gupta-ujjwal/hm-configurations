@@ -13,11 +13,10 @@ This user manages their entire system through home-manager at `~/.config/home-ma
 ~/.config/home-manager/
 ├── flake.nix          # flake inputs and homeConfigurations
 ├── home.nix           # main config: packages, shell, aliases, imports
-├── neovim.nix         # programs.neovim config + plugins
-├── tmux.nix           # programs.tmux config
-├── tmate.nix          # tmate config
-├── redis.nix          # redis service (systemd + launchd) + config file
-├── opencode-config.nix # opencode settings (providers, mcp, plugins)
+├── modules/
+│   ├── neovim.nix     # programs.neovim config + plugins
+│   ├── redis.nix      # redis service (systemd + launchd) + config file
+│   └── opencode-config.nix # opencode settings (providers, mcp, plugins)
 └── agents/            # shared AI agent skills
 ```
 
@@ -54,10 +53,10 @@ Check if a module exists: search https://home-manager-options.extranix.com/ or u
 
 Create a new `<name>.nix` when the config is more than ~5 lines. Then:
 
-1. Create `~/.config/home-manager/<name>.nix` with the config
+1. Create `~/.config/home-manager/modules/<name>.nix` with the config
 2. Add it to the `modules` list in `flake.nix`:
    ```nix
-   modules = [ ./home.nix ./neovim.nix ./tmux.nix ./tmate.nix ./redis.nix ./<name>.nix ];
+   modules = [ ./home.nix ./modules/neovim.nix ./modules/redis.nix ./modules/<name>.nix ];
    ```
 
 ### Services (daemons)

@@ -137,7 +137,6 @@ in
     git
     stack
     redis
-    tmux
     python313
     postgresql_17
     pnpm

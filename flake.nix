@@ -55,14 +55,10 @@
             nix-index-database.homeModules.nix-index
             ./home.nix
             ./modules/neovim.nix
-            ./modules/tmux.nix
-            ./modules/tmate.nix
             ./modules/redis.nix
             ./modules/obsidian.nix
-            ./modules/apm.nix
             ./modules/kolu.nix
             ./modules/daily-brief.nix
-            ./modules/dia.nix
             ./modules/system-setup.nix
             ./modules/podman.nix
             ./modules/home-server.nix
