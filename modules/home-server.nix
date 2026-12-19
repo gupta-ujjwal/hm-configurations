@@ -70,9 +70,14 @@ in
           "${pkgs.coreutils}/bin/sleep" "infinity"
         ];
         Restart = "always";
+        # Retry slowly rather than hitting the start limit (5 in 10s) and giving up.
+        RestartSec = "30s";
       };
       Install.WantedBy = [ "default.target" ];
     };
+
+    # Remote access (e.g. tunnelling to kolu) over key-only SSH.
+    my.sshd.enable = lib.mkDefault true;
 
     # Belt and braces: don't let GNOME even try to idle-suspend on AC.
     dconf.settings."org/gnome/settings-daemon/plugins/power" = {
@@ -133,6 +138,19 @@ in
       };
 
       etcFiles = lib.mkMerge [
+        {
+          # With lingering, stay-awake runs before (or without) any login session, and
+          # polkit's default for session-less inhibitors is auth_admin -> "Access denied".
+          "polkit-1/rules.d/50-hm-stay-awake.rules" = pkgs.writeText "50-hm-stay-awake.rules" ''
+            polkit.addRule(function (action, subject) {
+              if ((action.id == "org.freedesktop.login1.inhibit-block-sleep" ||
+                   action.id == "org.freedesktop.login1.inhibit-handle-lid-switch") &&
+                  subject.user == "${user}") {
+                return polkit.Result.YES;
+              }
+            });
+          '';
+        }
         (lib.mkIf cfg.zram.enable {
           # zram is cheap to swap to: swap earlier, no readahead clustering.
           "sysctl.d/90-hm-zram.conf" = pkgs.writeText "90-hm-zram.conf" ''

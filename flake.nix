@@ -66,6 +66,7 @@
             ./modules/system-setup.nix
             ./modules/podman.nix
             ./modules/home-server.nix
+            ./modules/sshd.nix
           ] ++ hostModules;
         };
     in {
