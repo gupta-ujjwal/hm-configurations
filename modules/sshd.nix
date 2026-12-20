@@ -94,6 +94,7 @@ in
       example = [ "ssh-mldsa44-ed25519 AAAA... laptop" ];
       description = ''
         Public keys allowed to log in (in addition to ~/.ssh/authorized_keys).
+        Prefer ~/.ssh/authorized_keys to keep keys out of the repo.
         Must be ssh-mldsa44-ed25519 (preferred) or ssh-rsa of at least minRsaBits.
       '';
     };
@@ -110,6 +111,27 @@ in
       assertion = lib.elem (lib.head (lib.splitString " " k)) allowedKeyTypes;
       message = "my.sshd.authorizedKeys: only ssh-mldsa44-ed25519 or ssh-rsa keys are allowed, got: ${k}";
     }) cfg.authorizedKeys;
+
+    # Keys live outside the repo in ~/.ssh/authorized_keys. On every `hms`, fix its
+    # permissions (StrictModes) and flag keys sshd will refuse under the rules above.
+    home.activation.sshdAuthorizedKeysGate = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      ak="$HOME/.ssh/authorized_keys"
+      if [ -f "$ak" ]; then
+        run chmod 700 "$HOME/.ssh"
+        run chmod 600 "$ak"
+        ${openssh}/bin/ssh-keygen -lf "$ak" 2>/dev/null | ${pkgs.gawk}/bin/awk -v min=${toString cfg.minRsaBits} '
+          { type = $NF; bits = $1 }
+          type == "(MLDSA44-ED25519)" { ok++; next }
+          type == "(RSA)" && bits >= min { ok++; next }
+          { bad++; print "hm-sshd: REFUSED key in ~/.ssh/authorized_keys: " $0 > "/dev/stderr" }
+          END {
+            if (bad) print "hm-sshd: only MLDSA44-ED25519 or RSA >= " min " bits can log in" > "/dev/stderr"
+            if (!ok) print "hm-sshd: no usable key in ~/.ssh/authorized_keys; nobody can log in" > "/dev/stderr"
+          }'
+      else
+        echo "hm-sshd: ~/.ssh/authorized_keys missing; nobody can log in" >&2
+      fi
+    '';
 
     # Open the port if ufw is in use (idempotent; `limit` rate-limits brute force).
     my.systemSetup.extraSteps."50-sshd-firewall" = ''
