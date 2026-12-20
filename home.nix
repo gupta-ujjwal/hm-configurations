@@ -154,6 +154,7 @@ in
     google-chrome
   ] ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
     colima   # docker daemon via VM (Linux runs containers natively)
+    openssh  # >= 10.6 for ssh-mldsa44-ed25519 (PQC) keys accepted by hm-sshd; shadows Apple's ssh (no UseKeychain)
   ];
 
   # GNOME doesn't notice when ~/.nix-profile/share/applications is repointed on
