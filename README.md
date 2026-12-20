@@ -41,7 +41,6 @@ This single command will:
 
 ### Infrastructure
 - **Docker** + **Colima** — container runtime
-- **Netbird** — VPN daemon (systemd service)
 - **direnv** + **nix-direnv** — per-project environments
 - **fzf**, **ripgrep**, **htop**, **btop**, **nix-index**
 
@@ -70,8 +69,6 @@ The `--impure` flag allows auto-detection of your `$USER` and `$HOME`. No manual
 ├── bootstrap.sh           # Bootstrap script for single-command setup
 ├── modules/
 │   ├── neovim.nix         # Neovim + CoC + plugins
-│   ├── tmux.nix           # Tmux config
-│   ├── tmate.nix          # Tmate config
 │   ├── redis.nix          # Redis service (systemd/launchd) + config
 │   ├── autowire/          # Vendored autoWire modules (opencode, claude-code)
 │   └── opencode-config.nix # OpenCode settings: providers, models, MCP, plugins
